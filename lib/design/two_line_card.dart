@@ -37,6 +37,7 @@ class _TwoLineCardState extends State<TwoLineCard>
     with SingleTickerProviderStateMixin {
   late AnimationController _animationController;
   late Animation<double> _scaleAnimation;
+  bool _isDown = false;
 
   @override
   void initState() {
@@ -66,8 +67,6 @@ class _TwoLineCardState extends State<TwoLineCard>
 
   @override
   Widget build(BuildContext context) {
-    var isDown = false;
-    var isCancel = false;
     var brightness = CupertinoTheme.of(context).brightness ??
         MediaQuery.of(context).platformBrightness;
 
@@ -218,22 +217,18 @@ class _TwoLineCardState extends State<TwoLineCard>
 
     return widget.animate
         ? GestureDetector(
-            onTapDown: (_) async {
-              isDown = true;
-              isCancel = false;
+            onTapDown: (_) {
+              _isDown = true;
               _animationController.forward();
-              await Future.delayed(const Duration(milliseconds: 125));
-              isDown = false;
-              if (isCancel) {
-                _animationController.reverse();
-                isCancel = false;
-              }
             },
-            onTapUp: (_) async {
-              isCancel = true;
-              if (!isDown) _animationController.reverse();
+            onTapUp: (_) {
+              _isDown = false;
+              _animationController.reverse();
             },
-            onTapCancel: () => _animationController.reverse(),
+            onTapCancel: () {
+              _isDown = false;
+              _animationController.reverse();
+            },
             onTap: widget.onTap,
             child: ScaleTransition(scale: _scaleAnimation, child: core),
           )

@@ -33,6 +33,7 @@ class _RoundRectangleCardState extends State<RoundRectangleCard>
     with SingleTickerProviderStateMixin {
   late AnimationController _animationController;
   late Animation<double> _scaleAnimation;
+  bool _isDown = false;
 
   @override
   void initState() {
@@ -64,8 +65,6 @@ class _RoundRectangleCardState extends State<RoundRectangleCard>
   Widget build(BuildContext context) {
     final brightness = CupertinoTheme.of(context).brightness ??
         MediaQuery.of(context).platformBrightness;
-    var isDown = false;
-    var isCancel = false;
     var core = Container(
         padding: widget.padding,
         // decoration: BoxDecoration(
@@ -94,25 +93,19 @@ class _RoundRectangleCardState extends State<RoundRectangleCard>
         child: widget.child);
     return widget.animate
         ? GestureDetector(
-            onTapDown: (_) async {
-              isDown = true;
-              isCancel = false;
+            onTapDown: (_) {
+              _isDown = true;
               _animationController.forward();
-              await Future.delayed(const Duration(milliseconds: 125));
-              isDown = false;
-              if (isCancel) {
-                if (widget.onTap != null) {
-                  widget.onTap?.call();
-                }
-                _animationController.reverse();
-                isCancel = false;
-              }
             },
-            onTapUp: (_) async {
-              isCancel = true;
-              if (!isDown) _animationController.reverse();
+            onTapUp: (_) {
+              _isDown = false;
+              _animationController.reverse();
             },
-            onTapCancel: () async => _animationController.reverse(),
+            onTapCancel: () {
+              _isDown = false;
+              _animationController.reverse();
+            },
+            onTap: widget.onTap,
             child: ScaleTransition(scale: _scaleAnimation, child: core),
           )
         : GestureDetector(onTap: widget.onTap, child: core);
